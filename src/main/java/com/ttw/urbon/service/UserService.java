@@ -1,8 +1,22 @@
 package com.ttw.urbon.service;
 
+import java.util.List;
+
 import com.ttw.urbon.entity.User;
 
 public interface UserService {
-	public User saveUser (User user);
-	
+
+    User saveUser(User user);
+
+    User getUserById(String id);
+
+    List<User> getAllUsers();
+
+    String updateUser(User user);
+
+    String deleteUser(String id);
+
+	User updateAndReturnUser(User user);
+
+	User deleteAndReturnUser(String id);
 }
