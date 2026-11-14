@@ -183,31 +183,7 @@ public class UserServiceImpl implements UserService {
 		}
 	}
 
-//	@Override
-//	public String deleteUser(String id) {
-//		logger.info("Started deleteUser, id {}", id);
-//		try {
-//
-//			if (id == null || id.trim().isEmpty()) {
-//				throw new RuntimeException("User Id is mandatory");
-//			}
-//
-//			if (!userRepository.existsById(id)) {
-//				throw new RuntimeException("User not found with Id : " + id);
-//			}
-//
-//			userRepository.deleteById(id);
-//
-//			logger.info("User deleted successfully with id {}", id);
-//
-//			return "User Deleted Successfully";
-//
-//		} catch (Exception ex) {
-//			logger.error("Exception while deleting user : {}", ex.getMessage(), ex);
-//			throw ex;
-//		}
-//	}
-	
+
 	// if we want to return deleted user after deleting, use findAndRemove formula
 	@Override
 	public User deleteAndReturnUser(String id) {
