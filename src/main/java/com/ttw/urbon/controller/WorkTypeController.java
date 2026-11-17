@@ -1,0 +1,52 @@
+package com.ttw.urbon.controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ttw.urbon.entity.WorkType;
+import com.ttw.urbon.service.WorkTypeService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/worktypes")
+@RequiredArgsConstructor
+public class WorkTypeController {
+
+    private final WorkTypeService workTypeService;
+
+    @PostMapping
+    public ResponseEntity<WorkType> createWorkType(@RequestBody WorkType workType) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(workTypeService.createWorkType(workType));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<WorkType> updateWorkType(@PathVariable String id, @RequestBody WorkType workType) {
+        return ResponseEntity.ok(workTypeService.updateWorkType(id, workType));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<WorkType> getWorkTypeById(@PathVariable String id) {
+        return ResponseEntity.ok(workTypeService.getWorkTypeById(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<WorkType>> getAllWorkTypes() {
+        return ResponseEntity.ok(workTypeService.getAllWorkTypes());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteWorkType(@PathVariable String id) {
+        return ResponseEntity.ok(workTypeService.deleteWorkType(id));
+    }
+}
