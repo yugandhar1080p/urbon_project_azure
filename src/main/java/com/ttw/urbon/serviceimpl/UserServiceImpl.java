@@ -30,6 +30,12 @@ public class UserServiceImpl implements UserService {
 	@Autowired
 	private MongoTemplate mongoTemplate;
 
+	/**
+	 * Validates the User object before performing user-related operations.
+	 *
+	 * @param user the User object to be validated
+	 * @throws RuntimeException if the User object is null, full name is missing, or mobile number is missing
+	 */
 	private void validateUser(User user) {
 
 		if (user == null) {
@@ -45,19 +51,26 @@ public class UserServiceImpl implements UserService {
 		}
 	}
 
+	/**
+	 * Saves a new user in the MongoDB database after validating the user details.
+	 * Logs the save operation, database information, and success or failure details.
+	 *
+	 * @param user the User object containing the user details to be saved
+	 * @return the saved User object with the generated ID
+	 * @throws RuntimeException if validation fails or the user cannot be saved
+	 */
 	@Override
 	public User saveUser(User user) {
 		logger.info("Started saveUser");
 		try {
 			logger.info("Started saveUser mobile number {}", user.getMobileNumber());
 			validateUser(user);
-
+			logger.info("MongoDB database selected: {}", mongoTemplate.getDb().getName());
 			return Optional.ofNullable(userRepository.save(user)).map(savedUser -> {
 				logger.info("User saved successfully with id {} mobile number {}", savedUser.getId(),
 						savedUser.getMobileNumber());
 				return savedUser;
 			}).orElseThrow(() -> new RuntimeException("Failed to save user"));
-
 		} catch (Exception ex) {
 			logger.error("Exception while saving user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(),
 					ex);
@@ -65,6 +78,13 @@ public class UserServiceImpl implements UserService {
 		}
 	}
 
+	/**
+	 * Retrieves a user from the MongoDB database using the specified user ID.
+	 *
+	 * @param id the unique ID of the user to be retrieved
+	 * @return the User object if found
+	 * @throws RuntimeException if the user ID is null, empty, or the user is not found
+	 */
 	@Override
 	public User getUserById(String id) {
 
@@ -85,6 +105,12 @@ public class UserServiceImpl implements UserService {
 		}
 	}
 
+	/**
+	 * Retrieves all users from the MongoDB database.
+	 *
+	 * @return a list of all users, or an empty list if no users are found
+	 * @throws RuntimeException if an exception occurs while fetching users
+	 */
 	@Override
 	public List<User> getAllUsers() {
 		try {
@@ -106,7 +132,14 @@ public class UserServiceImpl implements UserService {
 		}
 	}
 
-	// if we want to return user after updating use find and modify formula
+	/**
+	 * Updates an existing user's details in MongoDB and returns the updated User
+	 * object. Uses MongoTemplate findAndModify operation to retrieve the updated document.
+	 *
+	 * @param user the User object containing the ID and updated user details
+	 * @return the updated User object with the latest details
+	 * @throws RuntimeException if user validation fails, user ID is missing, or the user is not found
+	 */
 	@Override
 	public User updateAndReturnUser(User user) {
 
@@ -126,8 +159,6 @@ public class UserServiceImpl implements UserService {
 					.set("email", user.getEmail());
 
 			FindAndModifyOptions options = new FindAndModifyOptions().returnNew(true);
-//if return true, means returned object after update (new data)
-			// if return false, means returned object before update (old data)
 			User updatedUser = mongoTemplate.findAndModify(query, update, options, User.class);
 
 			if (updatedUser == null) {
@@ -140,13 +171,21 @@ public class UserServiceImpl implements UserService {
 
 		} catch (Exception ex) {
 
-			logger.error("Exception while updating user mobile number {} : {}",user.getMobileNumber(), ex.getMessage(), ex);
+			logger.error("Exception while updating user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(),
+					ex);
 
 			throw ex;
 		}
 	}
 
-	// if we dont want to return user just update, use updateFirst formula
+	/**
+	 * Updates an existing user's details in MongoDB without returning the updated
+	 * User object. Uses MongoTemplate updateFirst operation to update the matching document.
+	 *
+	 * @param user the User object containing the ID and updated user details
+	 * @return a success message after updating the user
+	 * @throws RuntimeException if user validation fails, user ID is missing, or the user is not found
+	 */
 	@Override
 	public String updateUser(User user) {
 
@@ -177,76 +216,89 @@ public class UserServiceImpl implements UserService {
 
 		} catch (Exception ex) {
 
-			logger.error("Exception while updating user mobile number {} : {}",user.getMobileNumber(), ex.getMessage(), ex);
+			logger.error("Exception while updating user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(),
+					ex);
 
 			throw ex;
 		}
 	}
 
-
-	// if we want to return deleted user after deleting, use findAndRemove formula
+	/**
+	 * Deletes an existing user from MongoDB and returns the deleted User object.
+	 * Uses MongoTemplate findAndRemove operation to retrieve and delete the document.
+	 *
+	 * @param id the unique ID of the user to be deleted
+	 * @return the deleted User object
+	 * @throws RuntimeException if the user ID is null, empty, or the user is not found
+	 */
 	@Override
 	public User deleteAndReturnUser(String id) {
 
-	    try {
+		try {
 
-	        logger.info("Started deleteAndReturnUser, id {}", id);
+			logger.info("Started deleteAndReturnUser, id {}", id);
 
-	        if (id == null || id.trim().isEmpty()) {
-	            throw new RuntimeException("User Id is mandatory");
-	        }
+			if (id == null || id.trim().isEmpty()) {
+				throw new RuntimeException("User Id is mandatory");
+			}
 
-	        Query query = new Query(Criteria.where("id").is(id));
+			Query query = new Query(Criteria.where("id").is(id));
 
-	        User deletedUser = mongoTemplate.findAndRemove(query, User.class);
+			User deletedUser = mongoTemplate.findAndRemove(query, User.class);
 
-	        if (deletedUser == null) {
-	            throw new RuntimeException("User not found with Id : " + id);
-	        }
+			if (deletedUser == null) {
+				throw new RuntimeException("User not found with Id : " + id);
+			}
 
-	        logger.info("User deleted successfully with id {}", deletedUser.getId());
+			logger.info("User deleted successfully with id {}", deletedUser.getId());
 
-	        return deletedUser;
+			return deletedUser;
 
-	    } catch (Exception ex) {
+		} catch (Exception ex) {
 
-	        logger.error("Exception while deleting user eith id {} : {}",id, ex.getMessage(), ex);
+			logger.error("Exception while deleting user eith id {} : {}", id, ex.getMessage(), ex);
 
-	        throw ex;
-	    }
+			throw ex;
+		}
 	}
-	
-	
-	// if we dont want to return user just delete, use remove formula
+
+	/**
+	 * Deletes an existing user from MongoDB without returning the deleted User
+	 * object. Uses MongoTemplate remove operation to delete the matching document.
+	 *
+	 * @param id the unique ID of the user to be deleted
+	 * @return a success message after deleting the user
+	 * @throws RuntimeException if the user ID is null, empty, or the user is not found
+	 */
 	@Override
 	public String deleteUser(String id) {
 
-	    try {
+		try {
 
-	        logger.info("Started deleteUser, id {}", id);
+			logger.info("Started deleteUser, id {}", id);
 
-	        if (id == null || id.trim().isEmpty()) {
-	            throw new RuntimeException("User Id is mandatory");
-	        }
+			if (id == null || id.trim().isEmpty()) {
+				throw new RuntimeException("User Id is mandatory");
+			}
 
-	        Query query = new Query(Criteria.where("id").is(id));
+			Query query = new Query(Criteria.where("id").is(id));
 
-	        DeleteResult result = mongoTemplate.remove(query, User.class);
+			DeleteResult result = mongoTemplate.remove(query, User.class);
 
-	        if (result.getDeletedCount() == 0) {
-	            throw new RuntimeException("User not found with Id : " + id);
-	        }
+			if (result.getDeletedCount() == 0) {
+				throw new RuntimeException("User not found with Id : " + id);
+			}
 
-	        logger.info("User deleted successfully with id {}", id);
+			logger.info("User deleted successfully with id {}", id);
 
-	        return "User Deleted Successfully";
+			return "User Deleted Successfully";
 
-	    } catch (Exception ex) {
+		} catch (Exception ex) {
 
-	        logger.error("Exception while deleting user with id {} : {}",id, ex.getMessage(), ex);
+			logger.error("Exception while deleting user with id {} : {}", id, ex.getMessage(), ex);
 
-	        throw ex;
-	    }
+			throw ex;
+		}
 	}
 
 }
