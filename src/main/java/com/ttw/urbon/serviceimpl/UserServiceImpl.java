@@ -65,7 +65,6 @@ public class UserServiceImpl implements UserService {
 		try {
 			logger.info("Started saveUser mobile number {}", user.getMobileNumber());
 			validateUser(user);
-			logger.info("MongoDB database selected: {}", mongoTemplate.getDb().getName());
 			return Optional.ofNullable(userRepository.save(user)).map(savedUser -> {
 				logger.info("User saved successfully with id {} mobile number {}", savedUser.getId(),
 						savedUser.getMobileNumber());
