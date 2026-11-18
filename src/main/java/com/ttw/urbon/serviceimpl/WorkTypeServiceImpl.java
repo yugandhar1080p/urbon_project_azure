@@ -27,15 +27,14 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
     @Override
     public WorkType createWorkType(WorkType workType) {
-
-        log.info("Creating WorkType");
-
+        
         try {
-
             if (workType == null || workType.getName() == null
                     || workType.getName().isBlank()) {
                 throw new IllegalArgumentException("WorkType name is required");
             }
+            
+            log.info("Creating WorkType with name: {}", workType.getName());
 
             WorkType savedWorkType = workTypeRepository.save(workType);
 
@@ -43,20 +42,27 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
             return savedWorkType;
 
-        } catch (Exception e) {
-
-            log.error("Error while creating WorkType: {}", e.getMessage(), e);
-
+        } 
+        catch (Exception e) {
+            log.error("Error while creating WorkType with name: {}. Error: {}",
+                    (workType != null ? workType.getName() : null),
+                    e.getMessage(), e);
             throw e;
         }
     }
 
     @Override
-    public WorkType updateWorkType(String id, WorkType workType) {
+    public WorkType updateWorkType(WorkType workType) {
+
+        String id = (workType != null) ? workType.getId() : null;
 
         log.info("Updating WorkType with id: {}", id);
 
         try {
+            // Validate WorkType
+            if (workType == null) {
+                throw new IllegalArgumentException("WorkType is required");
+            }
 
             // Validate WorkType ID
             if (id == null || id.isBlank()) {
@@ -64,8 +70,7 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             }
 
             // Validate WorkType name
-            if (workType == null || workType.getName() == null
-                    || workType.getName().isBlank()) {
+            if (workType.getName() == null || workType.getName().isBlank()) {
                 throw new IllegalArgumentException("WorkType name is required");
             }
 
@@ -89,20 +94,17 @@ public class WorkTypeServiceImpl implements WorkTypeService {
                 throw new RuntimeException("WorkType not found with id: " + id);
             }
 
-            log.info("WorkType updated successfully with id: {}",
-                    updatedWorkType.getId());
+            log.info("WorkType updated successfully with id: {}", updatedWorkType.getId());
 
             return updatedWorkType;
 
-        } catch (Exception e) {
-
-            log.error("Error while updating WorkType: {}",
-                    e.getMessage(), e);
-
+        } 
+        catch (Exception e) {
+            log.error("Error while updating WorkType with id: {}. Error: {}",
+                    id, e.getMessage(), e);
             throw e;
         }
     }
-
     @Override
     public WorkType getWorkTypeById(String id) {
 
@@ -121,10 +123,10 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
             return workType;
 
-        } catch (Exception e) {
-
-            log.error("Error while fetching WorkType: {}", e.getMessage(), e);
-
+        } 
+        catch (Exception e) {
+            log.error("Error while fetching WorkType with id: {}. Error: {}",
+                    id, e.getMessage(), e);
             throw e;
         }
     }
@@ -167,8 +169,10 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             log.info("WorkType deleted successfully with id: {}", id);
             return "WorkType deleted successfully";
 
-        } catch (Exception e) {
-            log.error("Error while deleting WorkType: {}", e.getMessage(), e);
+        } 
+        catch (Exception e) {
+            log.error("Error while deleting WorkType with id: {}. Error: {}",
+                    id, e.getMessage(), e);
             throw e;
         }
     }

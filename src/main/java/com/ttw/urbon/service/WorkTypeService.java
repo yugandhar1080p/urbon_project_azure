@@ -8,7 +8,7 @@ public interface WorkTypeService {
 
     WorkType createWorkType(WorkType workType);
 
-    WorkType updateWorkType(String id, WorkType workType);
+    WorkType updateWorkType(WorkType workType);
 
     WorkType getWorkTypeById(String id);
 

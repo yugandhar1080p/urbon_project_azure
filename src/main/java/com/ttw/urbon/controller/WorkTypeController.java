@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.service.WorkTypeService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,13 +27,15 @@ public class WorkTypeController {
     private final WorkTypeService workTypeService;
 
     @PostMapping
-    public ResponseEntity<WorkType> createWorkType(@RequestBody WorkType workType) {
+    public ResponseEntity<WorkType> createWorkType(@Valid @RequestBody WorkType workType) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workTypeService.createWorkType(workType));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<WorkType> updateWorkType(@PathVariable String id, @RequestBody WorkType workType) {
-        return ResponseEntity.ok(workTypeService.updateWorkType(id, workType));
+    @PutMapping
+    public ResponseEntity<WorkType> updateWorkType(@Valid @RequestBody WorkType workType) {
+
+        return ResponseEntity.ok(workTypeService.updateWorkType(workType));
+
     }
 
     @GetMapping("/{id}")
