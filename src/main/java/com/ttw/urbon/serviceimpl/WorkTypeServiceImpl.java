@@ -4,6 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Update;
+
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.repository.WorkTypeRepository;
 import com.ttw.urbon.service.WorkTypeService;
@@ -17,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 public class WorkTypeServiceImpl implements WorkTypeService {
 
     private final WorkTypeRepository workTypeRepository;
+    private final MongoTemplate mongoTemplate;
 
     @Override
     public WorkType createWorkType(WorkType workType) {
@@ -51,29 +58,46 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
         try {
 
+            // Validate WorkType ID
             if (id == null || id.isBlank()) {
                 throw new IllegalArgumentException("WorkType id is required");
             }
 
+            // Validate WorkType name
             if (workType == null || workType.getName() == null
                     || workType.getName().isBlank()) {
                 throw new IllegalArgumentException("WorkType name is required");
             }
 
-            WorkType existingWorkType = workTypeRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("WorkType not found with id: " + id));
+            // Create MongoDB query
+            Query query = new Query(Criteria.where("_id").is(id));
 
-            existingWorkType.setName(workType.getName());
+            // Set updated name
+            Update update = new Update()
+                    .set("name", workType.getName());
 
-            WorkType updatedWorkType = workTypeRepository.save(existingWorkType);
+            // Update record in one database operation
+            WorkType updatedWorkType = mongoTemplate.findAndModify(
+                    query,
+                    update,
+                    FindAndModifyOptions.options().returnNew(true),
+                    WorkType.class
+            );
 
-            log.info("WorkType updated successfully with id: {}", updatedWorkType.getId());
+            // Check record availability
+            if (updatedWorkType == null) {
+                throw new RuntimeException("WorkType not found with id: " + id);
+            }
+
+            log.info("WorkType updated successfully with id: {}",
+                    updatedWorkType.getId());
 
             return updatedWorkType;
 
         } catch (Exception e) {
 
-            log.error("Error while updating WorkType: {}", e.getMessage(), e);
+            log.error("Error while updating WorkType: {}",
+                    e.getMessage(), e);
 
             throw e;
         }
@@ -128,28 +152,23 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
     @Override
     public String deleteWorkType(String id) {
-
         log.info("Deleting WorkType with id: {}", id);
-
         try {
-
             if (id == null || id.isBlank()) {
                 throw new IllegalArgumentException("WorkType id is required");
             }
 
-            WorkType existingWorkType = workTypeRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("WorkType not found with id: " + id));
+            long deletedCount = workTypeRepository.deleteWorkTypeById(id);
 
-            workTypeRepository.deleteById(id);
+            if (deletedCount == 0) {
+                throw new RuntimeException("WorkType not found with id: " + id);
+            }
 
             log.info("WorkType deleted successfully with id: {}", id);
-
             return "WorkType deleted successfully";
 
         } catch (Exception e) {
-
             log.error("Error while deleting WorkType: {}", e.getMessage(), e);
-
             throw e;
         }
     }
