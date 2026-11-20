@@ -176,4 +176,34 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             throw e;
         }
     }
+
+    private static final String WORKTYPE_ID_REQUIRED =
+            "WorkType id is required";
+
+    @Override
+    public List<WorkType> deleteWorkTypeAndGetRemaining(String id) {
+
+        log.info("Deleting WorkType with id: {}", id);
+
+        try {
+            if (id == null || id.isBlank()) {
+                throw new IllegalArgumentException(WORKTYPE_ID_REQUIRED);
+            }
+
+            workTypeRepository.deleteById(id);
+
+            List<WorkType> remainingWorkTypes =
+                    workTypeRepository.findAll();
+
+            log.info("WorkType deleted successfully. Remaining records: {}",
+                    remainingWorkTypes.size());
+
+            return remainingWorkTypes;
+
+        } catch (Exception e) {
+            log.error("Error while deleting WorkType with id: {}. Error: {}",
+                    id, e.getMessage(), e);
+            throw e;
+        }
+    }
 }

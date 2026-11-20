@@ -2,6 +2,8 @@ package com.ttw.urbon.service;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.ttw.urbon.entity.WorkType;
 
 public interface WorkTypeService {
@@ -15,4 +17,6 @@ public interface WorkTypeService {
     List<WorkType> getAllWorkTypes();
 
     String deleteWorkType(String id);
+
+    List<WorkType> deleteWorkTypeAndGetRemaining(String id);
 }
