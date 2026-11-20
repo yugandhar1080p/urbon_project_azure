@@ -18,5 +18,5 @@ public interface UserService {
 
 	User updateAndReturnUser(User user);
 
-	User deleteAndReturnUser(String id);
+	List<User> deleteAndReturnUser(String id);
 }

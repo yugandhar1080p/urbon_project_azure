@@ -223,44 +223,45 @@ public class UserServiceImpl implements UserService {
 	}
 
 	/**
-	 * Deletes an existing user from MongoDB and returns the deleted User object.
-	 * Uses MongoTemplate findAndRemove operation to retrieve and delete the document.
+	 * Deletes an existing user from MongoDB and returns the list of remaining users.
+	 *
+	 * Uses MongoTemplate findAndRemove operation to delete the user document.
+	 * After successful deletion, retrieves all remaining users from the collection.
 	 *
 	 * @param id the unique ID of the user to be deleted
-	 * @return the deleted User object
+	 * @return the list of remaining users after deletion
 	 * @throws RuntimeException if the user ID is null, empty, or the user is not found
 	 */
 	@Override
-	public User deleteAndReturnUser(String id) {
+	public List<User> deleteAndReturnUser(String id) {
+	    try {
+	        logger.info("Started deleteAndReturnUser, id {}", id);
 
-		try {
+	        if (id == null || id.trim().isEmpty()) {
+	            throw new RuntimeException("User Id is mandatory");
+	        }
 
-			logger.info("Started deleteAndReturnUser, id {}", id);
+	        Query query = new Query(Criteria.where("id").is(id));
 
-			if (id == null || id.trim().isEmpty()) {
-				throw new RuntimeException("User Id is mandatory");
-			}
+	        User deletedUser = mongoTemplate.findAndRemove(query, User.class);
 
-			Query query = new Query(Criteria.where("id").is(id));
+	        if (deletedUser == null) {
+	            throw new RuntimeException("User not found with Id : " + id);
+	        }
 
-			User deletedUser = mongoTemplate.findAndRemove(query, User.class);
+	        logger.info("User deleted successfully with id {}", deletedUser.getId());
 
-			if (deletedUser == null) {
-				throw new RuntimeException("User not found with Id : " + id);
-			}
+	        List<User> remainingUsers = mongoTemplate.findAll(User.class);
 
-			logger.info("User deleted successfully with id {}", deletedUser.getId());
+	        logger.info("Remaining users count {}", remainingUsers.size());
 
-			return deletedUser;
+	        return remainingUsers;
 
-		} catch (Exception ex) {
-
-			logger.error("Exception while deleting user eith id {} : {}", id, ex.getMessage(), ex);
-
-			throw ex;
-		}
+	    } catch (Exception ex) {
+	        logger.error("Exception while deleting user with id {} : {}", id, ex.getMessage(), ex);
+	        throw ex;
+	    }
 	}
-
 	/**
 	 * Deletes an existing user from MongoDB without returning the deleted User
 	 * object. Uses MongoTemplate remove operation to delete the matching document.
