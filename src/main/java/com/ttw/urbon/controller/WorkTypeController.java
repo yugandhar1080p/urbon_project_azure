@@ -53,7 +53,7 @@ public class WorkTypeController {
         return ResponseEntity.ok(workTypeService.deleteWorkType(id));
     }
     
-    @DeleteMapping("/getremaining/{id}")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<List<WorkType>> deleteWorkTypeAndGetRemaining(@PathVariable String id) {
 
         return ResponseEntity.ok(workTypeService.deleteWorkTypeAndGetRemaining(id));

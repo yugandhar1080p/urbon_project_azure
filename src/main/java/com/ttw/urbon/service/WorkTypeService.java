@@ -2,8 +2,6 @@ package com.ttw.urbon.service;
 
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
-
 import com.ttw.urbon.entity.WorkType;
 
 public interface WorkTypeService {
