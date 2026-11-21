@@ -70,8 +70,8 @@ public class UserController {
      * @return the list of remaining users after deletion
      */
     @DeleteMapping("/delete/{id}")
-    public List<User> deleteAndReturnUser(@PathVariable String id) {
-        return userService.deleteAndReturnUser(id);
+    public List<User> deleteUserAndGetRemainingUsers(@PathVariable String id) {
+        return userService.deleteUserAndGetRemainingUsers(id);
     }
     /**
      * Deletes an existing user based on the specified ID without returning the deleted User object.
