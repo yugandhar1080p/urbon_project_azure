@@ -299,7 +299,7 @@ public class UserServiceImpl implements UserService {
 
 			userRepository.deleteById(id);
 
-			logger.info("User deleted successfully with id {}", id);
+			logger.info("User deleted successfully id {}", id);
 
 			return UserConstants.USER_DELETED_SUCCESSFULLY;
 
