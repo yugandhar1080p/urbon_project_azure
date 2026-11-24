@@ -1,0 +1,26 @@
+
+package com.ttw.urbon.constants;
+
+public final class WorkTypeConstants {
+
+    private WorkTypeConstants() {
+    }
+
+    public static final String DELETED_SUCCESSFULLY =
+            "WorkType deleted successfully";
+
+    public static final String WORK_TYPE_NOT_FOUND =
+            "WorkType not found with id: ";
+
+    public static final String NAME_IS_REQUIRED =
+            "WorkType name is required";
+
+    public static final String ID_REQUIRED =
+            "WorkType id is required";
+
+    public static final String WORK_TYPE_REQUIRED =
+            "WorkType is required";
+    
+    public static final String ID_FIELD = "_id";
+    public static final String NAME_FIELD = "name";
+}
