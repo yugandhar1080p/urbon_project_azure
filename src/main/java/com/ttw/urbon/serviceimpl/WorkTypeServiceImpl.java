@@ -2,14 +2,13 @@ package com.ttw.urbon.serviceimpl;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
-
-import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
-import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
-
+import org.springframework.stereotype.Service;
+import com.ttw.urbon.constants.WorkTypeConstants;
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.repository.WorkTypeRepository;
 import com.ttw.urbon.service.WorkTypeService;
@@ -22,16 +21,26 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class WorkTypeServiceImpl implements WorkTypeService {
 
-    private final WorkTypeRepository workTypeRepository;
+    
+
+	            
+	private final WorkTypeRepository workTypeRepository;
     private final MongoTemplate mongoTemplate;
 
+    // Creates a new WorkType record
     @Override
     public WorkType createWorkType(WorkType workType) {
         
         try {
+        	
+        	if (workType == null) {
+        	    throw new IllegalArgumentException(
+        	            WorkTypeConstants.WORK_TYPE_REQUIRED);
+        	}
+        	
             if (workType == null || workType.getName() == null
                     || workType.getName().isBlank()) {
-                throw new IllegalArgumentException("WorkType name is required");
+                throw new IllegalArgumentException(WorkTypeConstants.NAME_IS_REQUIRED );
             }
             
             log.info("Creating WorkType with name: {}", workType.getName());
@@ -51,6 +60,7 @@ public class WorkTypeServiceImpl implements WorkTypeService {
         }
     }
 
+    //Updates an existing WorkType record
     @Override
     public WorkType updateWorkType(WorkType workType) {
 
@@ -61,25 +71,26 @@ public class WorkTypeServiceImpl implements WorkTypeService {
         try {
             // Validate WorkType
             if (workType == null) {
-                throw new IllegalArgumentException("WorkType is required");
+                throw new IllegalArgumentException(WorkTypeConstants.WORK_TYPE_REQUIRED);
             }
 
             // Validate WorkType ID
             if (id == null || id.isBlank()) {
-                throw new IllegalArgumentException("WorkType id is required");
+                throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
             }
 
             // Validate WorkType name
             if (workType.getName() == null || workType.getName().isBlank()) {
-                throw new IllegalArgumentException("WorkType name is required");
+               throw new IllegalArgumentException(WorkTypeConstants.NAME_IS_REQUIRED);
             }
 
             // Create MongoDB query
-            Query query = new Query(Criteria.where("_id").is(id));
+            Query query = new Query(
+                    Criteria.where(WorkTypeConstants.ID_FIELD).is(id));
 
             // Set updated name
             Update update = new Update()
-                    .set("name", workType.getName());
+                    .set(WorkTypeConstants.NAME_FIELD, workType.getName());
 
             // Update record in one database operation
             WorkType updatedWorkType = mongoTemplate.findAndModify(
@@ -91,7 +102,7 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
             // Check record availability
             if (updatedWorkType == null) {
-                throw new RuntimeException("WorkType not found with id: " + id);
+                throw new RuntimeException(WorkTypeConstants.WORK_TYPE_NOT_FOUND + id);
             }
 
             log.info("WorkType updated successfully with id: {}", updatedWorkType.getId());
@@ -105,6 +116,8 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             throw e;
         }
     }
+    
+ // Retrieves one WorkType record using its ID
     @Override
     public WorkType getWorkTypeById(String id) {
 
@@ -113,11 +126,11 @@ public class WorkTypeServiceImpl implements WorkTypeService {
         try {
 
             if (id == null || id.isBlank()) {
-                throw new IllegalArgumentException("WorkType id is required");
+                throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
             }
 
             WorkType workType = workTypeRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("WorkType not found with id: " + id));
+                    .orElseThrow(() -> new RuntimeException(WorkTypeConstants.WORK_TYPE_NOT_FOUND + id));
 
             log.info("WorkType fetched successfully with id: {}", id);
 
@@ -131,6 +144,7 @@ public class WorkTypeServiceImpl implements WorkTypeService {
         }
     }
 
+ // Retrieves all WorkType records
     @Override
     public List<WorkType> getAllWorkTypes() {
 
@@ -152,25 +166,54 @@ public class WorkTypeServiceImpl implements WorkTypeService {
         }
     }
 
+    // Delete WorkType record using its ID
     @Override
     public String deleteWorkType(String id) {
         log.info("Deleting WorkType with id: {}", id);
         try {
             if (id == null || id.isBlank()) {
-                throw new IllegalArgumentException("WorkType id is required");
+                throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
             }
 
             long deletedCount = workTypeRepository.deleteWorkTypeById(id);
 
             if (deletedCount == 0) {
-                throw new RuntimeException("WorkType not found with id: " + id);
+                throw new RuntimeException(WorkTypeConstants.WORK_TYPE_NOT_FOUND + id);
             }
 
             log.info("WorkType deleted successfully with id: {}", id);
-            return "WorkType deleted successfully";
+            return WorkTypeConstants.DELETED_SUCCESSFULLY;
 
         } 
         catch (Exception e) {
+            log.error("Error while deleting WorkType with id: {}. Error: {}",
+                    id, e.getMessage(), e);
+            throw e;
+        }
+    }
+
+     // Deletes a WorkType record and returns the remaining records
+    @Override
+    public List<WorkType> deleteWorkTypeAndGetRemaining(String id) {
+
+        log.info("Deleting WorkType with id: {}", id);
+
+        try {
+            if (id == null || id.isBlank()) {
+                throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
+            }
+
+            workTypeRepository.deleteById(id);
+
+            List<WorkType> remainingWorkTypes =
+                    workTypeRepository.findAll();
+
+            log.info("WorkType deleted successfully. Remaining records: {}",
+                    remainingWorkTypes.size());
+
+            return remainingWorkTypes;
+
+        } catch (Exception e) {
             log.error("Error while deleting WorkType with id: {}. Error: {}",
                     id, e.getMessage(), e);
             throw e;

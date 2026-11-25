@@ -15,4 +15,6 @@ public interface WorkTypeService {
     List<WorkType> getAllWorkTypes();
 
     String deleteWorkType(String id);
+
+    List<WorkType> deleteWorkTypeAndGetRemaining(String id);
 }
