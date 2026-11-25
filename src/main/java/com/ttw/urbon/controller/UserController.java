@@ -64,14 +64,14 @@ public class UserController {
         return userService.updateUser(user);
     }
     /**
-     * Deletes an existing user based on the specified ID and returns the deleted User object.
+     * Deletes an existing user based on the specified ID and returns the list of remaining users.
      *
      * @param id the unique ID of the user to be deleted
-     * @return the deleted User object
+     * @return the list of remaining users after deletion
      */
     @DeleteMapping("/delete/{id}")
-    public User deleteAndReturnUser(@PathVariable String id) {
-        return userService.deleteAndReturnUser(id);
+    public List<User> deleteUserAndGetRemainingUsers(@PathVariable String id) {
+        return userService.deleteUserAndGetRemainingUsers(id);
     }
     /**
      * Deletes an existing user based on the specified ID without returning the deleted User object.
