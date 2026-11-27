@@ -3,7 +3,6 @@ package com.ttw.urbon.serviceimpl;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +12,8 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
-
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 import com.mongodb.client.result.UpdateResult;
 import com.ttw.urbon.constants.WorkConstants;
 import com.ttw.urbon.entity.Work;
@@ -44,7 +44,7 @@ public class WorkServiceImpl implements WorkService {
 			return savedWork;
 
 		} catch (Exception ex) {
-			logger.error("Exception while saving work : {}", ex.getMessage(), ex);
+			logger.error("Exception while saving work name {} : {}",work.getName(), ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -55,7 +55,7 @@ public class WorkServiceImpl implements WorkService {
 		try {
 			logger.info("Started getWorkById, id {}", id);
 
-			if (id == null || id.trim().isEmpty()) {
+			if (!StringUtils.hasText(id)) {
 				throw new RuntimeException(WorkConstants.ID_MANDATORY);
 			}
 
@@ -69,8 +69,7 @@ public class WorkServiceImpl implements WorkService {
 			return work;
 
 		} catch (Exception ex) {
-			logger.error("Exception while fetching work id {} : {}",
-					id, ex.getMessage(), ex);
+			logger.error("Exception while fetching work id {} : {}", id, ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -79,17 +78,16 @@ public class WorkServiceImpl implements WorkService {
 	@Override
 	public List<Work> getAllWorks() {
 		try {
-			logger.info("Started getAllWorks");
+			logger.info("Started getAllWorks ");
 
-			List<Work> workList = workRepository.findAll();
+			List<Work> workList = workRepository.findAll();	
 
-			if (workList == null || workList.isEmpty()) {
+			if (CollectionUtils.isEmpty(workList)) {
 				logger.info("No works found");
 				return Collections.emptyList();
 			}
-
-			logger.info("Total works fetched {}", workList.size());
-
+			 workList.forEach(work -> 
+	            logger.info("Fetched work with id {}", work.getId()));
 			return workList;
 
 		} catch (Exception ex) {
@@ -105,9 +103,9 @@ public class WorkServiceImpl implements WorkService {
 	@Override
 	public Work updateAndReturnWork(Work work) {
 		try {
-			logger.info("Started updateAndReturnWork");
+			logger.info("Started updateAndReturnWork id {}" ,work.getId());
 
-			if (work.getId() == null || work.getId().trim().isEmpty()) {
+			if (!StringUtils.hasText(work.getId())){
 				throw new RuntimeException(WorkConstants.ID_MANDATORY);
 			}
 
@@ -129,7 +127,7 @@ public class WorkServiceImpl implements WorkService {
 			return updatedWork;
 
 		} catch (Exception ex) {
-			logger.error("Exception while updating work : {}", ex.getMessage(), ex);
+			logger.error("Exception while updating work id {} : {}",work.getId(), ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -141,9 +139,9 @@ public class WorkServiceImpl implements WorkService {
 	@Override
 	public String updateWork(Work work) {
 		try {
-			logger.info("Started updateWork");
+			logger.info("Started updateWork id {} ", work.getId());
 
-			if (work.getId() == null || work.getId().trim().isEmpty()) {
+			if (!StringUtils.hasText(work.getId())) {
 				throw new RuntimeException(WorkConstants.ID_MANDATORY);
 			}
 
@@ -163,7 +161,7 @@ public class WorkServiceImpl implements WorkService {
 			return WorkConstants.UPDATED_SUCCESSFULLY;
 
 		} catch (Exception ex) {
-			logger.error("Exception while updating work : {}", ex.getMessage(), ex);
+			logger.error("Exception while updating work id {} : {}", work.getId(), ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -173,21 +171,13 @@ public class WorkServiceImpl implements WorkService {
 	public List<Work> deleteAndReturnRemainingWorks(String id) {
 		try {
 			logger.info("Started deleteWorkAndGetRemainingWorks, id {}", id);
-			if (id == null || id.trim().isEmpty()) {
+			if (!StringUtils.hasText(id)) {
 				throw new RuntimeException(WorkConstants.ID_MANDATORY);
 			}
-
-	        long deletedCount = workRepository.deleteWorkById(id);
-
-	        if (deletedCount == 0) {
-	            logger.warn("Work not found with id {}", id);
-	        } else {
-	            logger.info("Work deleted successfully, id {}", id);
-	        }
-
+			workRepository.deleteById(id);
 			List<Work> remainingWorks = workRepository.findAll();
 
-			logger.info("Remaining works count {}", remainingWorks.size());
+			logger.info("Work deleted, id {} , Remaining works count {}", id, remainingWorks.size());
 
 			return remainingWorks;
 
@@ -202,16 +192,10 @@ public class WorkServiceImpl implements WorkService {
 	public String deleteWork(String id) {
 		try {
 			logger.info("Started deleteWork, id {}", id);
-			if (id == null || id.trim().isEmpty()) {
+			if (!StringUtils.hasText(id)) {
 				throw new RuntimeException(WorkConstants.ID_MANDATORY);
 			}
-			
-			long deletedCount = workRepository.deleteWorkById(id);
-
-	        if (deletedCount == 0) {
-	            throw new RuntimeException(WorkConstants.WORK_NOT_FOUND + id);
-	        }
-
+			workRepository.deleteById(id);
 			logger.info("Work deleted successfully, id {}", id);
 
 			return WorkConstants.DELETED_SUCCESSFULLY;
