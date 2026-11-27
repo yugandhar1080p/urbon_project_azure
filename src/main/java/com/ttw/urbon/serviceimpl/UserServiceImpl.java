@@ -142,8 +142,12 @@ public class UserServiceImpl implements UserService {
 			if (id == null || id.trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
-			userRepository.deleteById(id);
-			logger.info("User deleted successfully id {}", id);
+			long deletedCount = userRepository.deleteUserById(id);
+	        if (deletedCount == 0) {
+	            logger.warn("User not found with id {}, deletion not performed", id);
+	        } else {
+	            logger.info("User deleted successfully id {}", id);
+	        }
 			List<User> remainingUsers = userRepository.findAll();
 			logger.info("Remaining users count {}", remainingUsers.size());
 			return remainingUsers;
@@ -161,7 +165,10 @@ public class UserServiceImpl implements UserService {
 			if (id == null || id.trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
-			userRepository.deleteById(id);
+			long deletedCount = userRepository.deleteUserById(id);
+	        if (deletedCount == 0) {
+	            throw new RuntimeException(UserConstants.USER_NOT_FOUND + id);
+	        }
 			logger.info("User deleted successfully id {}", id);
 			return UserConstants.DELETED_SUCCESSFULLY;
 		} catch (Exception ex) {
