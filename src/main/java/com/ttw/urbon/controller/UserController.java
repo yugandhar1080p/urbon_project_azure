@@ -3,84 +3,68 @@ package com.ttw.urbon.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.ttw.urbon.entity.User;
 import com.ttw.urbon.service.UserService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/user")
 public class UserController {
-
-    @Autowired
+	
+	@Autowired
     private UserService userService;
     /**
      * Creates a new user by accepting user details from the request body.
-     *
-     * @param user the User object containing the user details
-     * @return the saved User object
      */
     @PostMapping("/save")
-    public User saveUser(@RequestBody User user) {
-        return userService.saveUser(user);
+    public ResponseEntity<User> saveUser(@Valid @RequestBody User user) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.saveUser(user));
     }
     /**
      * Retrieves a user based on the specified user ID.
-     *
-     * @param id the unique ID of the user to be retrieved
-     * @return the User object associated with the given ID
      */
     @GetMapping("/get/{id}")
-    public User getUserById(@PathVariable String id) {
-        return userService.getUserById(id);
+    public ResponseEntity<User> getUserById(@PathVariable String id) {
+    	return ResponseEntity.ok(userService.getUserById(id));
     }
     /**
      * Retrieves all users available in the database.
-     *
-     * @return a list of all User objects
      */
     @GetMapping("/getall")
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
+    public ResponseEntity<List<User>> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
     }
     /**
      * Updates an existing user's details and returns the updated User object.
-     *
-     * @param user the User object containing the ID and updated details
-     * @return the updated User object
      */
     @PutMapping("/update")
-    public User updateAndReturnUser(@RequestBody User user) {
-        return userService.updateAndReturnUser(user);
+    public ResponseEntity<User> updateAndReturnUser(@Valid @RequestBody User user) {
+        return ResponseEntity.ok(userService.updateAndReturnUser(user));
     }
     /**
      * Updates an existing user's details without returning the updated User object.
-     *
-     * @param user the User object containing the ID and updated details
-     * @return a success message after updating the user
      */
     @PutMapping("/update2")
-    public String updateUser(@RequestBody User user) {
-        return userService.updateUser(user);
+    public ResponseEntity<String> updateUser(@Valid @RequestBody User user) {
+        return ResponseEntity.ok(userService.updateUser(user));
     }
     /**
      * Deletes an existing user based on the specified ID and returns the list of remaining users.
-     *
-     * @param id the unique ID of the user to be deleted
-     * @return the list of remaining users after deletion
      */
     @DeleteMapping("/delete/{id}")
-    public List<User> deleteUserAndGetRemainingUsers(@PathVariable String id) {
-        return userService.deleteUserAndGetRemainingUsers(id);
+    public ResponseEntity<List<User>> deleteUserAndGetRemainingUsers(@PathVariable String id) {
+        return ResponseEntity.ok(userService.deleteUserAndGetRemainingUsers(id));
     }
     /**
      * Deletes an existing user based on the specified ID without returning the deleted User object.
-     *
-     * @param id the unique ID of the user to be deleted
-     * @return a success message after deleting the user
      */
     @DeleteMapping("/delete2/{id}")
-    public String deleteUser(@PathVariable String id) {
-        return userService.deleteUser(id);
+    public ResponseEntity<String> deleteUser(@PathVariable String id) {
+        return ResponseEntity.ok(userService.deleteUser(id));
     }
 }

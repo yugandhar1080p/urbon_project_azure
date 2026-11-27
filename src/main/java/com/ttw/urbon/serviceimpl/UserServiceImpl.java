@@ -28,29 +28,12 @@ public class UserServiceImpl implements UserService {
 	@Autowired
 	private MongoTemplate mongoTemplate;
 
-	/** Validates the User object before performing user-related operations. */
-	private void validateUser(User user) {
-
-		if (user == null) {
-			throw new RuntimeException(UserConstants.USER_OBJECT_NULL);
-		}
-
-		if (user.getFullName() == null || user.getFullName().trim().isEmpty()) {
-			throw new RuntimeException(UserConstants.FULL_NAME_MANDATORY);
-		}
-
-		if (user.getMobileNumber() == null || user.getMobileNumber().trim().isEmpty()) {
-			throw new RuntimeException(UserConstants.MOBILE_NUMBER_MANDATORY);
-		}
-	}
-
 	/** Creates a new user. */
 	@Override
 	public User saveUser(User user) {
 		logger.info("Started saveUser");
 		try {
 			logger.info("Started saveUser mobile number {}", user.getMobileNumber());
-			validateUser(user);
 			return Optional.ofNullable(userRepository.save(user)).map(savedUser -> {
 				logger.info("User saved successfully with id {} mobile number {}", savedUser.getId(),
 						savedUser.getMobileNumber());
@@ -106,7 +89,6 @@ public class UserServiceImpl implements UserService {
 	public User updateAndReturnUser(User user) {
 		try {
 			logger.info("Started updateAndReturnUser mobile number {}", user.getMobileNumber());
-			validateUser(user);
 			if (user.getId() == null || user.getId().trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
@@ -134,7 +116,6 @@ public class UserServiceImpl implements UserService {
 	public String updateUser(User user) {
 		try {
 			logger.info("Started updateUser mobile number {}", user.getMobileNumber());
-			validateUser(user);
 			if (user.getId() == null || user.getId().trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
@@ -161,8 +142,12 @@ public class UserServiceImpl implements UserService {
 			if (id == null || id.trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
-			userRepository.deleteById(id);
-			logger.info("User deleted successfully id {}", id);
+			long deletedCount = userRepository.deleteUserById(id);
+	        if (deletedCount == 0) {
+	            logger.warn("User not found with id {}, deletion not performed", id);
+	        } else {
+	            logger.info("User deleted successfully id {}", id);
+	        }
 			List<User> remainingUsers = userRepository.findAll();
 			logger.info("Remaining users count {}", remainingUsers.size());
 			return remainingUsers;
@@ -180,7 +165,10 @@ public class UserServiceImpl implements UserService {
 			if (id == null || id.trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
-			userRepository.deleteById(id);
+			long deletedCount = userRepository.deleteUserById(id);
+	        if (deletedCount == 0) {
+	            throw new RuntimeException(UserConstants.USER_NOT_FOUND + id);
+	        }
 			logger.info("User deleted successfully id {}", id);
 			return UserConstants.DELETED_SUCCESSFULLY;
 		} catch (Exception ex) {
