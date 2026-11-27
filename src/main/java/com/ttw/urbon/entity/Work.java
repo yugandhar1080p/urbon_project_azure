@@ -1,0 +1,19 @@
+package com.ttw.urbon.entity;
+
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+@Document(collection = "work")
+public class Work {
+	
+	@Id
+	private String id;
+	
+	@NotBlank(message = "work name is mandatory")
+	private String name;
+}
