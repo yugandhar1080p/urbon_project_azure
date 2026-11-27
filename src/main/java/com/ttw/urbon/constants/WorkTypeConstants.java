@@ -23,4 +23,9 @@ public final class WorkTypeConstants {
     
     public static final String ID_FIELD = "_id";
     public static final String NAME_FIELD = "name";
+    
+    
+    public static final String WORK_TYPE_NAME_PARAM = "name";
+    public static final String SEARCH_OBJECTS_BY_NAME_ENDPOINT = "/search";
+    public static final String SEARCH_NAMES_BY_NAME_ENDPOINT = "/search/names";
 }

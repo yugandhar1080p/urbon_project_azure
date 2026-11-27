@@ -1,5 +1,6 @@
 package com.ttw.urbon.serviceimpl;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
@@ -8,6 +9,8 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
 import com.ttw.urbon.constants.WorkTypeConstants;
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.repository.WorkTypeRepository;
@@ -219,4 +222,68 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             throw e;
         }
     }
+ // searchWorkTypesByName and Returns complete WorkType objects
+    @Override
+    public List<WorkType> searchWorkTypesByName(String name) {
+
+        log.info("Searching work types by name: {}", name);
+
+        try {
+
+            if (!StringUtils.hasText(name)) {
+                log.info("Work type search name is null or empty");
+                return Collections.emptyList();
+            }
+
+            List<WorkType> workTypes =
+                    workTypeRepository.findByNameContainingIgnoreCase(name.trim());
+
+            if (workTypes == null || workTypes.isEmpty()) {
+                log.info("No work types found for search name: {}", name);
+                return Collections.emptyList();
+            }
+
+            return workTypes;
+
+        } catch (Exception exception) {
+
+            log.error("Error occurred while searching work types by name: {}", name, exception);
+            throw exception;
+        }
+    }
+    
+ // searchWorkTypesByName and Returns only WorkType names
+    @Override
+    public List<String> searchWorkTypeNamesByName(String name) {
+
+        log.info("Searching WorkType names by name: {}", name);
+
+        try {
+
+            if (!StringUtils.hasText(name)) {
+                log.info("WorkType search name is null or empty");
+                return Collections.emptyList();
+            }
+
+            List<WorkType> workTypes =
+                    workTypeRepository.findByNameContainingIgnoreCase(name.trim());
+
+            if (workTypes == null || workTypes.isEmpty()) {
+                log.info("No WorkType names found for search name: {}", name);
+                return Collections.emptyList();
+            }
+
+            return workTypes.stream()
+                    .filter(workType -> workType != null)
+                    .map(WorkType::getName)
+                    .filter(StringUtils::hasText)
+                    .toList();
+
+        } catch (Exception exception) {
+
+            log.error("Error occurred while searching WorkType names: {}", name, exception);
+            throw exception;
+        }
+    }
+        
 }

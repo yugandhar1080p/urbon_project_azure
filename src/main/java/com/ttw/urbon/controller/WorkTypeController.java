@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ttw.urbon.constants.WorkTypeConstants;
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.service.WorkTypeService;
 
@@ -57,5 +59,19 @@ public class WorkTypeController {
     public ResponseEntity<List<WorkType>> deleteWorkTypeAndGetRemaining(@PathVariable String id) {
 
         return ResponseEntity.ok(workTypeService.deleteWorkTypeAndGetRemaining(id));
+    }
+    
+ 
+    @GetMapping(WorkTypeConstants.SEARCH_OBJECTS_BY_NAME_ENDPOINT)
+    public ResponseEntity<List<WorkType>> searchWorkTypesByName(
+            @RequestParam(WorkTypeConstants.WORK_TYPE_NAME_PARAM) String name) {
+        return ResponseEntity.ok(workTypeService.searchWorkTypesByName(name));
+    }
+
+    
+    @GetMapping(WorkTypeConstants.SEARCH_NAMES_BY_NAME_ENDPOINT)
+    public ResponseEntity<List<String>> searchWorkTypeNamesByName(
+            @RequestParam(WorkTypeConstants.WORK_TYPE_NAME_PARAM) String name) {
+        return ResponseEntity.ok(workTypeService.searchWorkTypeNamesByName(name));
     }
 }
