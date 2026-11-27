@@ -78,9 +78,9 @@ public class WorkServiceImpl implements WorkService {
 	@Override
 	public List<Work> getAllWorks() {
 		try {
-			logger.info("Started getAllWorks ");
+			logger.info("Started getAllWorks");
 
-			List<Work> workList = workRepository.findAll();	
+			List<Work> workList = workRepository.findAll();
 
 			if (CollectionUtils.isEmpty(workList)) {
 				logger.info("No works found");
