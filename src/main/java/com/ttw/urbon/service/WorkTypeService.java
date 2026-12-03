@@ -20,5 +20,5 @@ public interface WorkTypeService {
 
 	List<WorkType> searchWorkTypesByName(String name);
 	
-	List<String> searchWorkTypeNamesByName(String name);
+	List<String> searchByNameAndReturnNames(String name);
 }

@@ -62,16 +62,15 @@ public class WorkTypeController {
     }
     
  
-    @GetMapping(WorkTypeConstants.SEARCH_OBJECTS_BY_NAME_ENDPOINT)
+    @GetMapping(WorkTypeConstants.SEARCH_API)
     public ResponseEntity<List<WorkType>> searchWorkTypesByName(
-            @RequestParam(WorkTypeConstants.WORK_TYPE_NAME_PARAM) String name) {
+            @RequestParam String name) {
         return ResponseEntity.ok(workTypeService.searchWorkTypesByName(name));
     }
 
     
-    @GetMapping(WorkTypeConstants.SEARCH_NAMES_BY_NAME_ENDPOINT)
-    public ResponseEntity<List<String>> searchWorkTypeNamesByName(
-            @RequestParam(WorkTypeConstants.WORK_TYPE_NAME_PARAM) String name) {
-        return ResponseEntity.ok(workTypeService.searchWorkTypeNamesByName(name));
+    @GetMapping(WorkTypeConstants.SEARCH_NAME_API)
+    public ResponseEntity<List<String>> searchByNameAndReturnNames(@RequestParam String name) {
+        return ResponseEntity.ok(workTypeService.searchByNameAndReturnNames(name));
     }
 }

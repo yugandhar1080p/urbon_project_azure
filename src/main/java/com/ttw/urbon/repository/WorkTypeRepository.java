@@ -12,9 +12,6 @@ import com.ttw.urbon.entity.WorkType;
 @Repository
 public interface WorkTypeRepository extends MongoRepository<WorkType, String> {
 	
-	 @Query(value = "{ '_id': ?0 }", delete = true)
-	    long deleteWorkTypeById(String id);
-	 
 	 List<WorkType> findByNameContainingIgnoreCase(String name);
 	 
 
