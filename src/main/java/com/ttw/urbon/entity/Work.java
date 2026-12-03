@@ -1,6 +1,8 @@
 package com.ttw.urbon.entity;
 
 
+import java.time.Instant;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -16,4 +18,6 @@ public class Work {
 	
 	@NotBlank(message = "work name is mandatory")
 	private String name;
+	private Instant insertedOnTime;
+    private Instant updatedOnTime;
 }
