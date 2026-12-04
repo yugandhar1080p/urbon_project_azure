@@ -23,4 +23,8 @@ public final class WorkTypeConstants {
     
     public static final String ID_FIELD = "_id";
     public static final String NAME_FIELD = "name";
+    
+    
+    public static final String SEARCH_API = "/search";
+    public static final String SEARCH_NAME_API = "/search/names";
 }
