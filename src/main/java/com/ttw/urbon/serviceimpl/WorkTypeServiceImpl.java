@@ -1,5 +1,7 @@
 package com.ttw.urbon.serviceimpl;
 
+import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
@@ -8,6 +10,8 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
 import com.ttw.urbon.constants.WorkTypeConstants;
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.repository.WorkTypeRepository;
@@ -44,6 +48,10 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             }
             
             log.info("Creating WorkType with name: {}", workType.getName());
+            
+         // Set timestamps
+            workType.setInsertedOnTime(Instant.now());
+            workType.setUpdatedOnTime(Instant.now());
 
             WorkType savedWorkType = workTypeRepository.save(workType);
 
@@ -90,7 +98,8 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
             // Set updated name
             Update update = new Update()
-                    .set(WorkTypeConstants.NAME_FIELD, workType.getName());
+                    .set(WorkTypeConstants.NAME_FIELD, workType.getName())
+                    .set(WorkTypeConstants.UPDATED_ON_TIME_FIELD, Instant.now());;
 
             // Update record in one database operation
             WorkType updatedWorkType = mongoTemplate.findAndModify(
@@ -217,6 +226,45 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             log.error("Error while deleting WorkType with id: {}. Error: {}",
                     id, e.getMessage(), e);
             throw e;
+        }
+    }
+    
+    @Override
+    public void cleanupOldWorkTypes() {
+    	log.info("Starting WorkType cleanup scheduler");
+
+        try {
+            List<WorkType> workTypes = workTypeRepository.findAll();
+            
+            if (CollectionUtils.isEmpty(workTypes)) {
+            	log.info("No WorkType records found");
+                return;
+            }
+            
+            workTypes.sort(Comparator.comparing(
+                    WorkType::getInsertedOnTime,
+                    Comparator.nullsFirst(Comparator.naturalOrder())));
+
+            if (workTypes.size() > WorkTypeConstants.MAX_WORK_TYPES) {
+
+                int deleteCount = workTypes.size()
+                        - WorkTypeConstants.MAX_WORK_TYPES;
+
+                List<WorkType> oldWorkTypes =
+                        workTypes.subList(0, deleteCount);
+
+                workTypeRepository.deleteAll(oldWorkTypes);
+
+                log.info("Deleted {} old WorkType records",
+                        deleteCount);
+            } else {
+            	log.info("WorkType count is {}. No deletion required",
+                        workTypes.size());
+            }
+
+        } catch (Exception exception) {
+        	log.error("Error while cleaning old WorkType records: {}",
+                    exception.getMessage(), exception);
         }
     }
 }

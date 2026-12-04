@@ -23,4 +23,10 @@ public final class WorkTypeConstants {
     
     public static final String ID_FIELD = "_id";
     public static final String NAME_FIELD = "name";
+    
+    public static final int MAX_WORK_TYPES = 4;
+    public static final long SCHEDULER_INTERVAL = 60000L;
+    
+    public static final String UPDATED_ON_TIME_FIELD = "updatedOnTime";
+    public static final String INSERTED_ON_TIME_FIELD = "insertedOnTime";
 }
