@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +19,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-
 import com.mongodb.client.result.UpdateResult;
 import com.ttw.urbon.constants.WorkConstants;
 import com.ttw.urbon.entity.Work;
@@ -290,4 +288,3 @@ public class WorkServiceImpl implements WorkService {
 	    }
 	}
 }
-
