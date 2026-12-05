@@ -13,4 +13,6 @@ public class WorkConstants {
 	public static final String INSERTED_ON = "insertedOnTime";
 	public static final String UPDATED_ON = "updatedOnTime";
 	public static final int MAX_WORK_RECORDS = 4;
+	public static final String INVALID_TIME_ZONE = "Invalid time zone: ";
+    public static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss z";
 }

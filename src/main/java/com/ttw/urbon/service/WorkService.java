@@ -1,7 +1,6 @@
 package com.ttw.urbon.service;
 
 import java.util.List;
-
 import com.ttw.urbon.entity.Work;
 
 public interface WorkService {
@@ -19,5 +18,7 @@ public interface WorkService {
 	List<Work> deleteAndReturnRemainingWorks(String id);
 	
 	String deleteWork(String id);
+	
+	List<Work> getAllWorks(String timeZone);
 }
 

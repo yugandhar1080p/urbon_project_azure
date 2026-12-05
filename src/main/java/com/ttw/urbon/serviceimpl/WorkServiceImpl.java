@@ -1,10 +1,13 @@
 package com.ttw.urbon.serviceimpl;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +20,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+
 import com.mongodb.client.result.UpdateResult;
 import com.ttw.urbon.constants.WorkConstants;
 import com.ttw.urbon.entity.Work;
@@ -249,5 +253,41 @@ public class WorkServiceImpl implements WorkService {
 	        cleanupOldWorks();
 	        logger.info("cleanupWorks Scheduler ended...");
 	    }
+	
+	/**
+	 * Fetches all works and converts timestamps to the requested timezone.
+	 */
+	@Override
+	public List<Work> getAllWorks(String timeZone) {
+	    try {
+	        logger.info("Started fetching works for timezone {}", timeZone);
+	        if (!StringUtils.hasText(timeZone)) {
+	            throw new RuntimeException(WorkConstants.INVALID_TIME_ZONE);
+	        }
+	        ZoneId zoneId = ZoneId.of(timeZone);
+	        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(WorkConstants.DATE_TIME_PATTERN);
+	        List<Work> workList = workRepository.findAll();
+	        if (CollectionUtils.isEmpty(workList)) {
+	            logger.info("No works found for timezone {}", timeZone);
+	            return Collections.emptyList();
+	        }
+	        logger.info("Fetched work count {}", workList.size());
+	        workList.forEach(work -> { 
+	        	work.setInsertedOnTimeZone(
+	                    work.getInsertedOnTime() == null ? null : work.getInsertedOnTime()
+	                                    .atZone(zoneId)
+	                                    .format(formatter));
 
+	            work.setUpdatedOnTimeZone(
+	                    work.getUpdatedOnTime() == null ? null : work.getUpdatedOnTime()
+	                                    .atZone(zoneId)
+	                                    .format(formatter));
+	        });
+	        return workList;
+	    }catch (Exception ex) {
+	        logger.error("Exception while fetching works for timezone {} : {}", timeZone, ex.getMessage(), ex);
+	        throw ex;
+	    }
+	}
 }
+
