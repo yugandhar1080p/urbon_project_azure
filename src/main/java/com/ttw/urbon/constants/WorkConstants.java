@@ -10,4 +10,7 @@ public class WorkConstants {
 	public static final String FAILED_TO_SAVE_WORK = "Failed to save work";
 	public static final String UPDATED_SUCCESSFULLY = "Work Updated Successfully";
 	public static final String DELETED_SUCCESSFULLY = "Work Deleted Successfully";
+	public static final String INSERTED_ON = "insertedOnTime";
+	public static final String UPDATED_ON = "updatedOnTime";
+	public static final int MAX_WORK_RECORDS = 4;
 }

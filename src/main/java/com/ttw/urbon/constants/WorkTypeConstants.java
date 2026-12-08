@@ -29,4 +29,7 @@ public final class WorkTypeConstants {
     
     public static final String UPDATED_ON_TIME_FIELD = "updatedOnTime";
     public static final String INSERTED_ON_TIME_FIELD = "insertedOnTime";
+    
+    public static final String SEARCH_API = "/search";
+    public static final String SEARCH_NAME_API = "/search/names";
 }

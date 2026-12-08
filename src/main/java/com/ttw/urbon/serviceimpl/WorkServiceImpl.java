@@ -1,6 +1,8 @@
 package com.ttw.urbon.serviceimpl;
 
+import java.time.Instant;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -11,6 +13,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -35,6 +38,9 @@ public class WorkServiceImpl implements WorkService {
 	public Work createWork(Work work) {
 		try {
 			logger.info("Creating work... with name {} ",work.getName());
+			
+			 work.setInsertedOnTime(Instant.now());
+		     work.setUpdatedOnTime(Instant.now());
 
 			Work savedWork = Optional.ofNullable(workRepository.save(work))
 			        .orElseThrow(() -> new RuntimeException(WorkConstants.FAILED_TO_SAVE_WORK));
@@ -112,7 +118,8 @@ public class WorkServiceImpl implements WorkService {
 			Query query = new Query(Criteria.where(WorkConstants.ID).is(work.getId()));
 
 			Update update = new Update()
-					.set(WorkConstants.NAME, work.getName());
+					.set(WorkConstants.NAME, work.getName())
+					.set(WorkConstants.UPDATED_ON, Instant.now());
 
 			FindAndModifyOptions options = new FindAndModifyOptions().returnNew(true);
 
@@ -148,7 +155,8 @@ public class WorkServiceImpl implements WorkService {
 			Query query = new Query(Criteria.where(WorkConstants.ID).is(work.getId()));
 
 			Update update = new Update()
-					.set(WorkConstants.NAME, work.getName());
+					.set(WorkConstants.NAME, work.getName())
+					.set(WorkConstants.UPDATED_ON, Instant.now());
 
 			UpdateResult result = mongoTemplate.updateFirst(query, update, Work.class);
 
@@ -205,5 +213,41 @@ public class WorkServiceImpl implements WorkService {
 			throw ex;
 		}
 	}
+	
+	/** Removes old Work records and retains latest configured records. */	
+	private void cleanupOldWorks() {
+	    try {
+	        logger.info("Started cleanupOldWorks maxRecords {}", WorkConstants.MAX_WORK_RECORDS);
+	        List<Work> workList = workRepository.findAll();
+	        if (CollectionUtils.isEmpty(workList)) {
+	            logger.info("No works found for cleanup");
+	            return;
+	        }
+	        if (workList.size() <= WorkConstants.MAX_WORK_RECORDS) {
+	            logger.info("No records eligible for deletion count {}",
+	                    workList.size());
+	            return;
+	        }
+	        workList.sort(
+	                Comparator.comparing(
+	                        Work::getInsertedOnTime,
+	                        Comparator.nullsFirst(Comparator.naturalOrder())));
+	        int recordsToDelete = workList.size() - WorkConstants.MAX_WORK_RECORDS;
+	        workRepository.deleteAll(workList.subList(0, recordsToDelete));
+	        logger.info("Old work records deleted count {}", recordsToDelete);
+	    } catch (Exception ex) {
+	        logger.error("Exception while cleaning work records count {} : {}", WorkConstants.MAX_WORK_RECORDS, ex.getMessage(), ex);
+	        throw ex;
+	    }
+	}
+	 /**
+	 * this scheduler will run for every 1 min.
+	 */
+	@Scheduled(fixedRate = 1000*60)// 1 min
+	    public void cleanupWorks() {
+		 	logger.info("cleanupWorks Scheduler started....");
+	        cleanupOldWorks();
+	        logger.info("cleanupWorks Scheduler ended...");
+	    }
 
 }
