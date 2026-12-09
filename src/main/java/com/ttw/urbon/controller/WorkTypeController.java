@@ -76,7 +76,7 @@ public class WorkTypeController {
     
     @GetMapping(WorkTypeConstants.GET_ALL_BY_TIME_ZONE_API)
     public ResponseEntity<List<WorkTypeResponse>> getAllWorkTypesByTimeZone(
-            @RequestParam(WorkTypeConstants.TIME_ZONE_PARAM) String timeZone) {
+            @RequestParam String timeZone) {
         return ResponseEntity.ok(
                 workTypeService.getAllWorkTypesByTimeZone(timeZone));
     }
