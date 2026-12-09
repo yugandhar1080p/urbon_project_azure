@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ttw.urbon.entity.Work;
@@ -42,6 +43,11 @@ public class WorkController {
 	@GetMapping
 	public ResponseEntity<List<Work>> getAllWorks() {
 		return ResponseEntity.ok(workService.getAllWorks());
+	}
+	
+	@GetMapping("/timezone")
+	public ResponseEntity<List<Work>> getAllWorks(@RequestParam(required = true) String timeZone) {
+	    return ResponseEntity.ok(workService.getAllWorks(timeZone));
 	}
 
 	@PutMapping
