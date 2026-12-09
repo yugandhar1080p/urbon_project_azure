@@ -2,6 +2,7 @@ package com.ttw.urbon.service;
 
 import java.util.List;
 
+import com.ttw.urbon.dto.WorkTypeResponse;
 import com.ttw.urbon.entity.WorkType;
 
 public interface WorkTypeService {
@@ -23,4 +24,6 @@ public interface WorkTypeService {
 	List<WorkType> searchWorkTypesByName(String name);
 	
 	List<String> searchByNameAndReturnNames(String name);
+	
+	List<WorkTypeResponse> getAllWorkTypesByTimeZone(String timeZone);
 }

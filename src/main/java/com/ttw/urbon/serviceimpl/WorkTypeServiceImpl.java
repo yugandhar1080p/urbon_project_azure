@@ -1,20 +1,25 @@
 package com.ttw.urbon.serviceimpl;
 
+import java.time.DateTimeException;
 import java.time.Instant;
-import java.util.Comparator;
+import java.time.ZoneId;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import com.ttw.urbon.constants.WorkTypeConstants;
+import com.ttw.urbon.dto.WorkTypeResponse;
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.repository.WorkTypeRepository;
 import com.ttw.urbon.service.WorkTypeService;
@@ -22,7 +27,6 @@ import com.ttw.urbon.service.WorkTypeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.scheduling.annotation.Scheduled;
 
 @Slf4j
 @Service
@@ -36,44 +40,45 @@ public class WorkTypeServiceImpl implements WorkTypeService {
     private final MongoTemplate mongoTemplate;
 
     // Creates a new WorkType record
-    @Override
-    public WorkType createWorkType(WorkType workType) {
-    	
-    	log.info("Creating WorkType with name: {}",
-                workType != null ? workType.getName() : null);
-    	
-        try {
-        	
-        	if (workType == null) {
-        	    throw new IllegalArgumentException(
-        	            WorkTypeConstants.WORK_TYPE_REQUIRED);
-        	}
-        	
-        	if (!StringUtils.hasText(workType.getName())) {
-        	    throw new IllegalArgumentException(
-        	            WorkTypeConstants.NAME_IS_REQUIRED);
-        	}
-            
-            log.info("Creating WorkType with name: {}", workType.getName());
-            
-            workType.setInsertedOnTime(Instant.now());
-            workType.setUpdatedOnTime(Instant.now());
 
+@Override
+public WorkType createWorkType(WorkType workType) {
 
-            WorkType savedWorkType = workTypeRepository.save(workType);
+    log.info("Creating WorkType with name: {}",
+            workType != null ? workType.getName() : null);
 
-            log.info("WorkType saved successfully with id: {}", savedWorkType.getId());
-
-            return savedWorkType;
-
-        } 
-        catch (Exception e) {
-            log.error("Error while creating WorkType with name: {}. Error: {}",
-                    (workType != null ? workType.getName() : null),
-                    e.getMessage(), e);
-            throw e;
+    try {
+        if (workType == null) {
+            throw new IllegalArgumentException(
+                    WorkTypeConstants.WORK_TYPE_REQUIRED);
         }
+
+        if (!StringUtils.hasText(workType.getName())) {
+            throw new IllegalArgumentException(
+                    WorkTypeConstants.NAME_IS_REQUIRED);
+        }
+
+        Instant currentTime = Instant.now();
+
+        workType.setInsertedOnTime(currentTime);
+        workType.setUpdatedOnTime(currentTime);
+
+        WorkType savedWorkType = workTypeRepository.save(workType);
+
+        log.info("WorkType saved successfully with id: {}",
+                savedWorkType.getId());
+
+        return savedWorkType;
+
+    } catch (Exception e) {
+        log.error("Error while creating WorkType with name: {}. Error: {}",
+                workType != null ? workType.getName() : null,
+                e.getMessage(), e);
+
+        throw e;
     }
+}
+
 
     //Updates an existing WorkType record
     @Override
@@ -91,10 +96,10 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             }
 
             // Validate WorkType ID
-            if (id == null || id.isBlank()) {
+            if (!StringUtils.hasText(id)) {
                 throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
             }
-
+            
             // Validate WorkType name
             if (!StringUtils.hasText(workType.getName())) {
                throw new IllegalArgumentException(WorkTypeConstants.NAME_IS_REQUIRED);
@@ -107,7 +112,7 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             // Set updated name
             Update update = new Update()
                     .set(WorkTypeConstants.NAME_FIELD, workType.getName())
-                    .set(WorkTypeConstants.UPDATED_ON_TIME_FIELD, Instant.now());;
+                    .set(WorkTypeConstants.UPDATED_ON_TIME_FIELD, Instant.now());
 
             // Update record in one database operation
             WorkType updatedWorkType = mongoTemplate.findAndModify(
@@ -142,9 +147,9 @@ public class WorkTypeServiceImpl implements WorkTypeService {
 
         try {
 
-            if (id == null || id.isBlank()) {
-                throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
-            }
+        	if (!StringUtils.hasText(id)) {
+        	    throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
+        	}
 
             WorkType workType = workTypeRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException(WorkTypeConstants.WORK_TYPE_NOT_FOUND + id));
@@ -194,10 +199,10 @@ public class WorkTypeServiceImpl implements WorkTypeService {
         log.info("Deleting WorkType with id: {}", id);
 
         try {
-            if (id == null || id.isBlank()) {
-                throw new IllegalArgumentException(
-                        WorkTypeConstants.ID_REQUIRED);
-            }
+        	if (!StringUtils.hasText(id)) {
+        	    throw new IllegalArgumentException(
+        	            WorkTypeConstants.ID_REQUIRED);
+        	}
 
             Query query = new Query(
                     Criteria.where(WorkTypeConstants.ID_FIELD).is(id));
@@ -222,9 +227,9 @@ public class WorkTypeServiceImpl implements WorkTypeService {
         log.info("Deleting WorkType with id: {}", id);
 
         try {
-            if (id == null || id.isBlank()) {
-                throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
-            }
+        	if (!StringUtils.hasText(id)) {
+        	    throw new IllegalArgumentException(WorkTypeConstants.ID_REQUIRED);
+        	}
 
             workTypeRepository.deleteById(id);
 
@@ -348,10 +353,52 @@ public class WorkTypeServiceImpl implements WorkTypeService {
             throw exception;
         }
     }
-        
     
     @Scheduled(fixedRate = WorkTypeConstants.SCHEDULER_INTERVAL)
     public void runWorkTypeScheduler() {
         cleanupOldWorkTypes();
+    }
+
+    @Override
+    public List<WorkTypeResponse> getAllWorkTypesByTimeZone(String timeZone) {
+        log.info("Fetching WorkTypes for time zone: {}", timeZone);
+        try {
+            if (!StringUtils.hasText(timeZone)) {
+                throw new IllegalArgumentException(
+                        WorkTypeConstants.INVALID_TIME_ZONE);
+            }
+
+            ZoneId zoneId;
+            try {
+                zoneId = ZoneId.of(timeZone);
+            } catch (DateTimeException exception) {
+                throw new IllegalArgumentException(
+                        WorkTypeConstants.INVALID_TIME_ZONE, exception);
+            }
+
+            List<WorkType> workTypes = workTypeRepository.findAll();
+            if (CollectionUtils.isEmpty(workTypes)) {
+                log.info("No WorkTypes found for time zone: {}", timeZone);
+                return Collections.emptyList();
+            }
+
+            return workTypes.stream()
+                    .filter(Objects::nonNull)
+                    .map(workType -> new WorkTypeResponse(
+                            workType.getId(),
+                            workType.getName(),
+                            workType.getInsertedOnTime() != null
+                                    ? workType.getInsertedOnTime().atZone(zoneId)
+                                    : null,
+                            workType.getUpdatedOnTime() != null
+                                    ? workType.getUpdatedOnTime().atZone(zoneId)
+                                    : null))
+                    .toList();
+
+        } catch (Exception exception) {
+            log.error("Exception while fetching WorkTypes for time zone {} : {}",
+                    timeZone, exception.getMessage(), exception);
+            throw exception;
+        }
     }
 }

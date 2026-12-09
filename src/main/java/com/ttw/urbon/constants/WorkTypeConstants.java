@@ -32,4 +32,11 @@ public final class WorkTypeConstants {
     
     public static final String SEARCH_API = "/search";
     public static final String SEARCH_NAME_API = "/search/names";
+    
+    public static final String INVALID_TIME_ZONE =
+            "Please provide a valid time zone";
+
+
+    public static final String GET_ALL_BY_TIME_ZONE_API =
+            "/all-by-time-zone";
 }

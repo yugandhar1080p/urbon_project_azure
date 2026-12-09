@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ttw.urbon.constants.WorkTypeConstants;
+import com.ttw.urbon.dto.WorkTypeResponse;
 import com.ttw.urbon.entity.WorkType;
 import com.ttw.urbon.service.WorkTypeService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 @RestController
 @RequestMapping("/api/worktypes")
 @RequiredArgsConstructor
@@ -72,5 +72,12 @@ public class WorkTypeController {
     @GetMapping(WorkTypeConstants.SEARCH_NAME_API)
     public ResponseEntity<List<String>> searchByNameAndReturnNames(@RequestParam String name) {
         return ResponseEntity.ok(workTypeService.searchByNameAndReturnNames(name));
+    }
+    
+    @GetMapping(WorkTypeConstants.GET_ALL_BY_TIME_ZONE_API)
+    public ResponseEntity<List<WorkTypeResponse>> getAllWorkTypesByTimeZone(
+            @RequestParam String timeZone) {
+        return ResponseEntity.ok(
+                workTypeService.getAllWorkTypesByTimeZone(timeZone));
     }
 }
