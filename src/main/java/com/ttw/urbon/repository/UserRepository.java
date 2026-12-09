@@ -6,5 +6,4 @@ import com.ttw.urbon.entity.User;
 
 public interface UserRepository extends MongoRepository<User, String> {
 	
-	long deleteUserById(String id);
 }
