@@ -17,4 +17,17 @@ public class UserConstants {
     public static final String FULL_NAME = "fullName";
     public static final String MOBILE_NUMBER = "mobileNumber";
     public static final String EMAIL = "email";
+    
+    public static final String SEND_LOGIN_MAIL_API = "/send-login-mail";
+
+    public static final String EMAIL_SUBJECT = "User Login";
+
+    public static final String EMAIL_BODY =
+            "Welcome to TTW urbon\n\nThanks,\nTTW.";
+
+    public static final String EMAIL_SENT_SUCCESSFULLY =
+            "Email sent successfully";
+
+    public static final String EMAIL_REQUIRED =
+            "Email address is required";
 }

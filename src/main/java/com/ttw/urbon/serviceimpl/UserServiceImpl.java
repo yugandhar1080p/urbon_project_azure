@@ -3,44 +3,49 @@ package com.ttw.urbon.serviceimpl;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
 import com.mongodb.client.result.UpdateResult;
+import com.ttw.urbon.constants.UserConstants;
 import com.ttw.urbon.entity.User;
 import com.ttw.urbon.repository.UserRepository;
 import com.ttw.urbon.service.UserService;
-import com.ttw.urbon.constants.UserConstants;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-
-	private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
-
-	@Autowired
-	private UserRepository userRepository;
-	@Autowired
-	private MongoTemplate mongoTemplate;
+	
+	private final JavaMailSender javaMailSender;
+	private final UserRepository userRepository;
+	private final MongoTemplate mongoTemplate;
 
 	/** Creates a new user. */
 	@Override
 	public User saveUser(User user) {
-		logger.info("Started saveUser");
+		log.info("Started saveUser");
 		try {
-			logger.info("Started saveUser mobile number {}", user.getMobileNumber());
+			log.info("Started saveUser mobile number {}", user.getMobileNumber());
 			return Optional.ofNullable(userRepository.save(user)).map(savedUser -> {
-				logger.info("User saved successfully with id {} mobile number {}", savedUser.getId(),
+				log.info("User saved successfully with id {} mobile number {}", savedUser.getId(),
 						savedUser.getMobileNumber());
 				return savedUser;
 			}).orElseThrow(() -> new RuntimeException(UserConstants.FAILED_TO_SAVE_USER));
 		} catch (Exception ex) {
-			logger.error("Exception while saving user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(), ex);
+			log.error("Exception while saving user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -49,16 +54,16 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public User getUserById(String id) {
 		try {
-			logger.info("Started getUserById, id {}", id);
+			log.info("Started getUserById, id {}", id);
 			if (id == null || id.trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
 			return userRepository.findById(id).map(user -> {
-				logger.info("User found with id {}", user.getId());
+				log.info("User found with id {}", user.getId());
 				return user;
 			}).orElseThrow(() -> new RuntimeException(UserConstants.USER_NOT_FOUND + id));
 		} catch (Exception ex) {
-			logger.error("Exception while fetching user id {} : {}", id, ex.getMessage(), ex);
+			log.error("Exception while fetching user id {} : {}", id, ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -67,16 +72,16 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public List<User> getAllUsers() {
 		try {
-			logger.info("Started getAllUsers");
+			log.info("Started getAllUsers");
 			List<User> userList = userRepository.findAll();
 			if (userList == null || userList.isEmpty()) {
-				logger.info("No users found");
+				log.info("No users found");
 				return Collections.emptyList();
 			}
-			logger.info("Total users fetched {}", userList.size());
+			log.info("Total users fetched {}", userList.size());
 			return userList;
 		} catch (Exception ex) {
-			logger.error("Exception while fetching users : {}", ex.getMessage(), ex);
+			log.error("Exception while fetching users : {}", ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -88,7 +93,7 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public User updateAndReturnUser(User user) {
 		try {
-			logger.info("Started updateAndReturnUser mobile number {}", user.getMobileNumber());
+			log.info("Started updateAndReturnUser mobile number {}", user.getMobileNumber());
 			if (user.getId() == null || user.getId().trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
@@ -100,10 +105,10 @@ public class UserServiceImpl implements UserService {
 			if (updatedUser == null) {
 				throw new RuntimeException(UserConstants.USER_NOT_FOUND + user.getId());
 			}
-			logger.info("User updated successfully with id {}", updatedUser.getId());
+			log.info("User updated successfully with id {}", updatedUser.getId());
 			return updatedUser;
 		} catch (Exception ex) {
-			logger.error("Exception while updating user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(), ex);
+			log.error("Exception while updating user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -115,7 +120,7 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public String updateUser(User user) {
 		try {
-			logger.info("Started updateUser mobile number {}", user.getMobileNumber());
+			log.info("Started updateUser mobile number {}", user.getMobileNumber());
 			if (user.getId() == null || user.getId().trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
@@ -126,10 +131,10 @@ public class UserServiceImpl implements UserService {
 			if (result.getMatchedCount() == 0) {
 				throw new RuntimeException(UserConstants.USER_NOT_FOUND + user.getId());
 			}
-			logger.info("User updated successfully with id {}", user.getId());
+			log.info("User updated successfully with id {}", user.getId());
 			return UserConstants.UPDATED_SUCCESSFULLY;
 		} catch (Exception ex) {
-			logger.error("Exception while updating user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(), ex);
+			log.error("Exception while updating user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -138,16 +143,16 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public List<User> deleteUserAndGetRemainingUsers(String id) {
 		try {
-			logger.info("Started deleteUserAndGetRemainingUsers, id {}", id);
+			log.info("Started deleteUserAndGetRemainingUsers, id {}", id);
 			if (id == null || id.trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
 			userRepository.deleteById(id);
 			List<User> remainingUsers = userRepository.findAll();
-			logger.info("Remaining users count {}", remainingUsers.size());
+			log.info("Remaining users count {}", remainingUsers.size());
 			return remainingUsers;
 		} catch (Exception ex) {
-			logger.error("Exception while deleting user with id {} : {}", id, ex.getMessage(), ex);
+			log.error("Exception while deleting user with id {} : {}", id, ex.getMessage(), ex);
 			throw ex;
 		}
 	}
@@ -156,16 +161,53 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public String deleteUser(String id) {
 		try {
-			logger.info("Started deleteUser, id {}", id);
+			log.info("Started deleteUser, id {}", id);
 			if (id == null || id.trim().isEmpty()) {
 				throw new RuntimeException(UserConstants.ID_MANDATORY);
 			}
 			userRepository.deleteById(id);
-			logger.info("User deleted successfully id {}", id);
+			log.info("User deleted successfully id {}", id);
 			return UserConstants.DELETED_SUCCESSFULLY;
 		} catch (Exception ex) {
-			logger.error("Exception while deleting user with id {} : {}", id, ex.getMessage(), ex);
+			log.error("Exception while deleting user with id {} : {}", id, ex.getMessage(), ex);
 			throw ex;
 		}
+	}
+	
+
+	@Value("${spring.mail.username}")
+	private String senderEmail;
+	
+	@Override
+	public String sendLoginMail(String email) {
+
+		log.info("Started sending login email to: {}", email);
+
+	    try {
+	        if (!StringUtils.hasText(email)) {
+	            throw new IllegalArgumentException(
+	                    UserConstants.EMAIL_REQUIRED);
+	        }
+
+	        SimpleMailMessage message = new SimpleMailMessage();
+
+	        message.setFrom(senderEmail);
+	        message.setTo(email.trim());
+	        message.setSubject(UserConstants.EMAIL_SUBJECT);
+	        message.setText(UserConstants.EMAIL_BODY);
+
+	        javaMailSender.send(message);
+
+	        log.info("Login email sent successfully to: {}", email);
+
+	        return UserConstants.EMAIL_SENT_SUCCESSFULLY;
+
+	    } catch (RuntimeException exception) {
+
+	    	log.error("Exception while sending login email to {} : {}",
+	                email, exception.getMessage(), exception);
+
+	        throw exception;
+	    }
 	}
 }
