@@ -32,6 +32,9 @@ public class UserServiceImpl implements UserService {
 	private final JavaMailSender javaMailSender;
 	private final UserRepository userRepository;
 	private final MongoTemplate mongoTemplate;
+	
+	@Value("${spring.mail.username}")
+	private String senderEmail;
 
 	/** Creates a new user. */
 	@Override
@@ -173,10 +176,6 @@ public class UserServiceImpl implements UserService {
 			throw ex;
 		}
 	}
-	
-
-	@Value("${spring.mail.username}")
-	private String senderEmail;
 	
 	@Override
 	public String sendLoginMail(String email) {
