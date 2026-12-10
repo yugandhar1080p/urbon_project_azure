@@ -19,4 +19,6 @@ public interface UserService {
 	User updateAndReturnUser(User user);
 
 	List<User> deleteUserAndGetRemainingUsers(String id);
+	
+	String sendLoginMail(String email);
 }
