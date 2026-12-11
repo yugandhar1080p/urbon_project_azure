@@ -7,7 +7,7 @@ import com.ttw.urbon.entity.User;
 public interface UserService {
 
     User saveUser(User user);
-
+    
     User getUserById(String id);
 
     List<User> getAllUsers();

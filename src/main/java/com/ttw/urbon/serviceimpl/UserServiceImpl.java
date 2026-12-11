@@ -19,6 +19,7 @@ import com.mongodb.client.result.UpdateResult;
 import com.ttw.urbon.constants.UserConstants;
 import com.ttw.urbon.entity.User;
 import com.ttw.urbon.repository.UserRepository;
+import com.ttw.urbon.service.UserEmailService;
 import com.ttw.urbon.service.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class UserServiceImpl implements UserService {
 	private final JavaMailSender javaMailSender;
 	private final UserRepository userRepository;
 	private final MongoTemplate mongoTemplate;
+	private final UserEmailService userEmailService;
 	
 	@Value("${spring.mail.username}")
 	private String senderEmail;
@@ -39,18 +41,40 @@ public class UserServiceImpl implements UserService {
 	/** Creates a new user. */
 	@Override
 	public User saveUser(User user) {
-		log.info("Started saveUser");
-		try {
-			log.info("Started saveUser mobile number {}", user.getMobileNumber());
-			return Optional.ofNullable(userRepository.save(user)).map(savedUser -> {
-				log.info("User saved successfully with id {} mobile number {}", savedUser.getId(),
-						savedUser.getMobileNumber());
-				return savedUser;
-			}).orElseThrow(() -> new RuntimeException(UserConstants.FAILED_TO_SAVE_USER));
-		} catch (Exception ex) {
-			log.error("Exception while saving user mobile number {} : {}", user.getMobileNumber(), ex.getMessage(), ex);
-			throw ex;
-		}
+
+	    log.info("Started saveUser for mobile number {}",
+	            user != null ? user.getMobileNumber() : null);
+
+	    try {
+	        if (user == null) {
+	            throw new IllegalArgumentException(
+	                    UserConstants.USER_OBJECT_NULL);
+	        }
+
+	        User savedUser = userRepository.save(user);
+
+	        if (savedUser == null) {
+	            throw new RuntimeException(
+	                    UserConstants.FAILED_TO_SAVE_USER);
+	        }
+
+	        log.info("User saved successfully with id {} mobile number {}",
+	                savedUser.getId(), savedUser.getMobileNumber());
+
+	        userEmailService.sendRegistrationMail(
+	                savedUser.getId(),
+	                savedUser.getFullName(),
+	                savedUser.getMobileNumber(),
+	                savedUser.getEmail());
+
+	        return savedUser;
+
+	    } catch (RuntimeException exception) {
+	        log.error("Exception while saving user mobile number {} : {}",
+	                user != null ? user.getMobileNumber() : null,
+	                exception.getMessage(), exception);
+	        throw exception;
+	    }
 	}
 
 	/** Retrieves a user from the MongoDB database using the specified user ID. */

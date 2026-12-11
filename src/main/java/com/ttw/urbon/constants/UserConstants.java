@@ -30,4 +30,19 @@ public class UserConstants {
 
     public static final String EMAIL_REQUIRED =
             "Email address is required";
+    
+    public static final String REGISTRATION_EMAIL_SUBJECT =
+            "User Save/Register";
+
+    public static final String REGISTRATION_EMAIL_TEMPLATE =
+            "user-registration-email";
+
+    public static final String REGISTRATION_EMAIL_STARTED =
+            "Started sending registration email to {}";
+
+    public static final String REGISTRATION_EMAIL_SENT =
+            "Registration email sent successfully to {}";
+
+    public static final String REGISTRATION_EMAIL_FAILED =
+            "Exception while sending registration email to {} : {}";
 }

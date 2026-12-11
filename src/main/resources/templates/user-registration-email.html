@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Registration</title>
+</head>
+<body>
+
+    <h2>Hi <span th:text="${fullName}"></span>,</h2>
+
+    <p>Welcome to TTW, thanks for registering.</p>
+
+    <h3>Your Registration Details</h3>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <td><b>User ID</b></td>
+            <td th:text="${userId}"></td>
+        </tr>
+        <tr>
+            <td><b>Full Name</b></td>
+            <td th:text="${fullName}"></td>
+        </tr>
+        <tr>
+            <td><b>Mobile Number</b></td>
+            <td th:text="${mobileNumber}"></td>
+        </tr>
+        <tr>
+            <td><b>Email</b></td>
+            <td th:text="${email}"></td>
+        </tr>
+    </table>
+
+    <br>
+
+    <p>Thanks,</p>
+    <p><b>TTW.</b></p>
+
+</body>
+</html>
