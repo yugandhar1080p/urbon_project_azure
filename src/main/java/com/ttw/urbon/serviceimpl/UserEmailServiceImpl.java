@@ -35,8 +35,7 @@ public class UserEmailServiceImpl implements UserEmailService {
             String mobileNumber,
             String email) {
 
-        log.info(UserConstants.REGISTRATION_EMAIL_STARTED, email);
-
+    	log.info("Started sending registration email to {}", email);
         try {
             if (!StringUtils.hasText(userId)
                     || !StringUtils.hasText(fullName)
@@ -71,11 +70,11 @@ public class UserEmailServiceImpl implements UserEmailService {
 
             javaMailSender.send(mimeMessage);
 
-            log.info(UserConstants.REGISTRATION_EMAIL_SENT, email);
+            log.info("Registration email sent successfully to {}", email);
 
         } catch (Exception exception) {
             log.error(
-                    UserConstants.REGISTRATION_EMAIL_FAILED,
+            		"Exception while sending registration email to {} {}",
                     email, exception.getMessage(), exception);
         }
     }
