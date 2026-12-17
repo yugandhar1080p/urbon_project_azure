@@ -45,7 +45,7 @@ public class WorkTypeController {
         return ResponseEntity.ok(workTypeService.getWorkTypeById(id));
     }
 
-    @GetMapping
+    @GetMapping("/getAll")
     public ResponseEntity<List<WorkType>> getAllWorkTypes() {
         return ResponseEntity.ok(workTypeService.getAllWorkTypes());
     }
